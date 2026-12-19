@@ -24,6 +24,8 @@ import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.synchronization.SuggestionProviders;
+import net.minecraft.server.MinecraftServer;
 import net.szum123321.textile_backup.Globals;
 import net.szum123321.textile_backup.core.RestoreableFile;
 import net.szum123321.textile_backup.core.Utilities;
@@ -31,16 +33,22 @@ import net.szum123321.textile_backup.core.restore.RestoreHelper;
 
 import java.util.concurrent.CompletableFuture;
 
-public final class FileSuggestionProvider implements SuggestionProvider<CommandSourceStack> {
-    private static final FileSuggestionProvider INSTANCE = new FileSuggestionProvider();
+public final class FileSuggestionProvider {
+    /**
+     * Minecraft 26.4 serialises suggestion providers to the client. This one depends on server-side data (the list of
+     * backups), so it has to be registered as server-only.
+     */
+    private static final SuggestionProvider<CommandSourceStack> INSTANCE =
+            SuggestionProviders.serverOnly(FileSuggestionProvider::getSuggestions);
 
-    public static FileSuggestionProvider Instance() { return INSTANCE; }
+    private FileSuggestionProvider() {}
 
-    @Override
-    public CompletableFuture<Suggestions> getSuggestions(CommandContext<CommandSourceStack> ctx, SuggestionsBuilder builder) {
+    public static SuggestionProvider<CommandSourceStack> Instance() { return INSTANCE; }
+
+    private static CompletableFuture<Suggestions> getSuggestions(MinecraftServer server, CommandContext<CommandSourceStack> ctx, SuggestionsBuilder builder) {
         String remaining = builder.getRemaining();
 
-        var files = RestoreHelper.getAvailableBackups(ctx.getSource().getServer());
+        var files = RestoreHelper.getAvailableBackups(server);
 
         for (RestoreableFile file: files) {
             String formattedCreationTime = file.getCreationTime().format(Globals.defaultDateTimeFormatter);

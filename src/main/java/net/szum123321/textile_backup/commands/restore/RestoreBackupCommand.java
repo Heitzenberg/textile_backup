@@ -18,11 +18,12 @@
 
 package net.szum123321.textile_backup.commands.restore;
 
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.szum123321.textile_backup.commands.CommandGuard;
 import net.szum123321.textile_backup.Globals;
 import net.szum123321.textile_backup.TextileBackup;
 import net.szum123321.textile_backup.TextileLogger;
@@ -43,23 +44,23 @@ public class RestoreBackupCommand {
 
     public static LiteralArgumentBuilder<CommandSourceStack> register() {
         return Commands.literal("restore")
-                .then(Commands.argument("file", StringArgumentType.word())
+                .then(Commands.argument("file", StringArgument.word())
                             .suggests(FileSuggestionProvider.Instance())
-                        .executes(ctx -> execute(
-                                StringArgumentType.getString(ctx, "file"),
+                        .executes(CommandGuard.guard(ctx -> execute(
+                                StringArgument.getString(ctx, "file"),
                                 null,
                                 ctx.getSource()
-                        ))
-                ).then(Commands.argument("file", StringArgumentType.word())
+                        )))
+                ).then(Commands.argument("file", StringArgument.word())
                         .suggests(FileSuggestionProvider.Instance())
-                        .then(Commands.argument("comment", StringArgumentType.word())
-                                .executes(ctx -> execute(
-                                        StringArgumentType.getString(ctx, "file"),
-                                        StringArgumentType.getString(ctx, "comment"),
+                        .then(Commands.argument("comment", StringArgument.word())
+                                .executes(CommandGuard.guard(ctx -> execute(
+                                        StringArgument.getString(ctx, "file"),
+                                        StringArgument.getString(ctx, "comment"),
                                         ctx.getSource()
-                                        ))
+                                        )))
                         )
-                ).executes(context -> {
+                ).executes(CommandGuard.guard(context -> {
                     CommandSourceStack source = context.getSource();
 
                     log.sendInfo(source, "To restore given backup you have to provide exact creation time in format:");
@@ -68,7 +69,7 @@ public class RestoreBackupCommand {
                     log.sendInfo(source, "You may also type '/backup restore latest' to restore the freshest backup");
 
                     return 1;
-                });
+                }));
     }
 
     private static int execute(String file, @Nullable String comment, CommandSourceStack source) throws CommandSyntaxException {

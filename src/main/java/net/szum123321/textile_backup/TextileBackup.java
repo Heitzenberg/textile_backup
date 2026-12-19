@@ -28,7 +28,9 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
 import net.minecraft.server.permissions.Permission.HasCommandLevel;
+import net.minecraft.server.permissions.PermissionCheck;
 import net.minecraft.server.permissions.PermissionLevel;
 import net.szum123321.textile_backup.commands.create.CleanupCommand;
 import net.szum123321.textile_backup.commands.create.StartBackupCommand;
@@ -90,21 +92,12 @@ public class TextileBackup implements ModInitializer {
             }
         });
 
+        // Since 26.4 the command tree is serialised, so .requires() can't hold a lambda anymore.
+        // The tree is visible to everyone, while the real whitelist/blacklist/permission check
+        // is done on execution in CommandGuard.
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> dispatcher.register(
                 LiteralArgumentBuilder.<CommandSourceStack>literal("backup")
-                        .requires((ctx) -> {
-                                    try {
-                                        return ((config.get().playerWhitelist.contains(ctx.getEntityOrException().getScoreboardName()) ||
-                                                ctx.permissions().hasPermission(
-                                                    new HasCommandLevel(PermissionLevel.byId(config.get().permissionLevel)))) &&
-                                                !config.get().playerBlacklist.contains(ctx.getEntityOrException().getScoreboardName())) ||
-                                                (ctx.getServer().isSingleplayer() &&
-                                                        config.get().alwaysSingleplayerAllowed);
-                                    } catch (Exception ignored) { //Command was called from server console.
-                                        return true;
-                                    }
-                                }
-                        )
+                        .requires(Commands.hasPermission(new PermissionCheck.Require(new HasCommandLevel(PermissionLevel.byId(0)))))
                         .then(StartBackupCommand.register())
                         .then(CleanupCommand.register())
                         .then(WhitelistCommand.register())

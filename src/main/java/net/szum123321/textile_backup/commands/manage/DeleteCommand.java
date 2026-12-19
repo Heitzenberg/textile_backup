@@ -18,11 +18,12 @@
 
 package net.szum123321.textile_backup.commands.manage;
 
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.szum123321.textile_backup.commands.CommandGuard;
 import net.szum123321.textile_backup.Globals;
 import net.szum123321.textile_backup.TextileBackup;
 import net.szum123321.textile_backup.TextileLogger;
@@ -43,9 +44,9 @@ public class DeleteCommand {
 
     public static LiteralArgumentBuilder<CommandSourceStack> register() {
         return Commands.literal("delete")
-                .then(Commands.argument("file", StringArgumentType.word())
+                .then(Commands.argument("file", StringArgument.word())
                         .suggests(FileSuggestionProvider.Instance())
-                        .executes(ctx -> execute(ctx.getSource(), StringArgumentType.getString(ctx, "file")))
+                        .executes(CommandGuard.guard(ctx -> execute(ctx.getSource(), StringArgument.getString(ctx, "file"))))
                 );
     }
 

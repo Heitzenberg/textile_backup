@@ -25,6 +25,7 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.server.level.ServerPlayer;
+import net.szum123321.textile_backup.commands.CommandGuard;
 import net.szum123321.textile_backup.TextileBackup;
 import net.szum123321.textile_backup.TextileLogger;
 import net.szum123321.textile_backup.config.ConfigHelper;
@@ -37,15 +38,15 @@ public class BlacklistCommand {
 		return Commands.literal("blacklist")
 				.then(Commands.literal("add")
 						.then(Commands.argument("player", EntityArgument.player())
-								.executes(BlacklistCommand::executeAdd)
+								.executes(CommandGuard.guard(BlacklistCommand::executeAdd))
 						)
 				).then(Commands.literal("remove")
 						.then(Commands.argument("player", EntityArgument.player())
-								.executes(BlacklistCommand::executeRemove)
+								.executes(CommandGuard.guard(BlacklistCommand::executeRemove))
 						)
 				).then(Commands.literal("list")
-						.executes(ctx -> executeList(ctx.getSource()))
-				).executes(ctx -> help(ctx.getSource()));
+						.executes(CommandGuard.guard(ctx -> executeList(ctx.getSource())))
+				).executes(CommandGuard.guard(ctx -> help(ctx.getSource())));
 	}
 
 	private static int help(CommandSourceStack source) {

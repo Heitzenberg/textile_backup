@@ -21,6 +21,7 @@ package net.szum123321.textile_backup.commands.create;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.szum123321.textile_backup.commands.CommandGuard;
 import net.szum123321.textile_backup.TextileBackup;
 import net.szum123321.textile_backup.TextileLogger;
 import net.szum123321.textile_backup.core.Cleanup;
@@ -31,7 +32,7 @@ public class CleanupCommand {
 
     public static LiteralArgumentBuilder<CommandSourceStack> register() {
         return Commands.literal("cleanup")
-                .executes(ctx -> execute(ctx.getSource()));
+                .executes(CommandGuard.guard(ctx -> execute(ctx.getSource())));
     }
 
     private static int execute(CommandSourceStack source) {

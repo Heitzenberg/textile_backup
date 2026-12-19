@@ -21,6 +21,7 @@ package net.szum123321.textile_backup.commands.restore;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.szum123321.textile_backup.commands.CommandGuard;
 import net.szum123321.textile_backup.Globals;
 import net.szum123321.textile_backup.TextileBackup;
 import net.szum123321.textile_backup.TextileLogger;
@@ -31,7 +32,7 @@ public class KillRestoreCommand {
     private final static TextileLogger log = new TextileLogger(TextileBackup.MOD_NAME);
     public static LiteralArgumentBuilder<CommandSourceStack> register() {
         return Commands.literal("killR")
-                .executes(ctx -> {
+                .executes(CommandGuard.guard(ctx -> {
                     if(Globals.INSTANCE.getAwaitThread().filter(Thread::isAlive).isEmpty()) {
                         log.sendInfo(ctx.getSource(), "Failed to stop backup restoration");
                         return -1;
@@ -52,6 +53,6 @@ public class KillRestoreCommand {
                         log.sendInfo(ctx.getSource(), "Backup restoration successfully stopped.");
 
                     return 1;
-                });
+                }));
     }
 }
