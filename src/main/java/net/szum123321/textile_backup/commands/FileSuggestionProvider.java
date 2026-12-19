@@ -24,6 +24,7 @@ import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.server.MinecraftServer;
 import net.szum123321.textile_backup.Globals;
@@ -45,16 +46,20 @@ public final class FileSuggestionProvider {
 
     public static SuggestionProvider<CommandSourceStack> Instance() { return INSTANCE; }
 
-    private static CompletableFuture<Suggestions> getSuggestions(MinecraftServer server, CommandContext<CommandSourceStack> ctx, SuggestionsBuilder builder) {
+    private static CompletableFuture<Suggestions> getSuggestions(MinecraftServer server, CommandContext<? extends SuggestionContext> ctx, SuggestionsBuilder builder) {
         String remaining = builder.getRemaining();
 
         var files = RestoreHelper.getAvailableBackups(server);
+
+        // In 26.4 the context's source is a SuggestionContext rather than a CommandSourceStack.
+        Object source = ctx.getSource();
+        boolean sentByPlayer = !(source instanceof CommandSourceStack stack) || Utilities.wasSentByPlayer(stack);
 
         for (RestoreableFile file: files) {
             String formattedCreationTime = file.getCreationTime().format(Globals.defaultDateTimeFormatter);
 
             if (formattedCreationTime.startsWith(remaining)) {
-                if (Utilities.wasSentByPlayer(ctx.getSource())) {  //was typed by player
+                if (sentByPlayer) {  //was typed by player
                     if (file.getComment().isPresent()) {
                         builder.suggest(formattedCreationTime, new LiteralMessage("Comment: " + file.getComment().get()));
                     } else {
