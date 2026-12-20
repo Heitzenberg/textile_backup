@@ -49,10 +49,16 @@ public final class FileSuggestionProvider {
     private static CompletableFuture<Suggestions> getSuggestions(MinecraftServer server, CommandContext<? extends SuggestionContext> ctx, SuggestionsBuilder builder) {
         String remaining = builder.getRemaining();
 
-        var files = RestoreHelper.getAvailableBackups(server);
-
         // In 26.4 the context's source is a SuggestionContext rather than a CommandSourceStack.
         Object source = ctx.getSource();
+
+        // The command tree is now visible to everybody, so don't leak backup names and comments to players
+        // who are not allowed to use the commands.
+        if (source instanceof CommandSourceStack s && !CommandGuard.isAllowed(s))
+            return builder.buildFuture();
+
+        var files = RestoreHelper.getAvailableBackups(server);
+
         boolean sentByPlayer = !(source instanceof CommandSourceStack stack) || Utilities.wasSentByPlayer(stack);
 
         for (RestoreableFile file: files) {
