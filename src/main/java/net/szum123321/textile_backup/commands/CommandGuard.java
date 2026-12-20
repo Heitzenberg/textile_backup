@@ -19,12 +19,12 @@
 package net.szum123321.textile_backup.commands;
 
 import com.mojang.brigadier.Command;
-import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.permissions.Permission.HasCommandLevel;
 import net.minecraft.server.permissions.PermissionLevel;
+import net.minecraft.world.entity.Entity;
 import net.szum123321.textile_backup.config.ConfigHelper;
 
 /**
@@ -41,17 +41,18 @@ public final class CommandGuard {
     private CommandGuard() {}
 
     public static boolean isAllowed(CommandSourceStack source) {
-        try {
-            String name = source.getEntityOrException().getScoreboardName();
+        Entity entity = source.getEntity();
 
-            return ((config.get().playerWhitelist.contains(name) ||
-                    source.permissions().hasPermission(
-                            new HasCommandLevel(PermissionLevel.byId(config.get().permissionLevel)))) &&
-                    !config.get().playerBlacklist.contains(name)) ||
-                    (source.getServer().isSingleplayer() && config.get().alwaysSingleplayerAllowed);
-        } catch (Exception ignored) { //Command was called from server console.
-            return true;
-        }
+        // Server console, command blocks etc. are not bound by the player lists.
+        if (entity == null) return true;
+
+        String name = entity.getScoreboardName();
+
+        return ((config.get().playerWhitelist.contains(name) ||
+                source.permissions().hasPermission(
+                        new HasCommandLevel(PermissionLevel.byId(config.get().permissionLevel)))) &&
+                !config.get().playerBlacklist.contains(name)) ||
+                (source.getServer().isSingleplayer() && config.get().alwaysSingleplayerAllowed);
     }
 
     public static Command<CommandSourceStack> guard(Command<CommandSourceStack> command) {

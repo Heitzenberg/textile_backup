@@ -71,12 +71,8 @@ public final class FileSuggestionProvider {
                     } else {
                         builder.suggest(formattedCreationTime);
                     }
-                } else {  //was typed from server console
-                    if (file.getComment().isPresent()) {
-                        builder.suggest(file.getCreationTime() + "#" + file.getComment().get());
-                    } else {
-                        builder.suggest(formattedCreationTime);
-                    }
+                } else {  //was typed from server console, which can't show tooltips; '#' is not valid in a word() argument
+                    builder.suggest(formattedCreationTime);
                 }
             }
         }
