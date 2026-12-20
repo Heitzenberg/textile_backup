@@ -88,12 +88,11 @@ public class WhitelistCommand {
 			if(config.get().playerBlacklist.contains(player.getScoreboardName())){
 				config.get().playerBlacklist.remove(player.getScoreboardName());
 				config.save();
-				builder.append(" and removed form the blacklist");
+				builder.append(" and removed from the blacklist");
 			}
 
 			builder.append(" successfully.");
 
-			ctx.getSource().getServer().getCommands().sendCommands(player);
 
 			log.sendInfo(ctx.getSource(), builder.toString());
 		}
@@ -105,12 +104,11 @@ public class WhitelistCommand {
 		ServerPlayer player = EntityArgument.getPlayer(ctx, "player");
 
 		if(!config.get().playerWhitelist.contains(player.getScoreboardName())) {
-			log.sendInfo(ctx.getSource(), "Player: {} newer was whitelisted.", player.getScoreboardName());
+			log.sendInfo(ctx.getSource(), "Player: {} never was whitelisted.", player.getScoreboardName());
 		} else {
 			config.get().playerWhitelist.remove(player.getScoreboardName());
 			config.save();
 
-			ctx.getSource().getServer().getCommands().sendCommands(player);
 
 			log.sendInfo(ctx.getSource(), "Player: {} removed from the whitelist successfully.", player.getScoreboardName());
 		}
