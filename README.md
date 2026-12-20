@@ -1,3 +1,5 @@
+Porting to a new Minecraft version? Read PORTING_NOTES_26.4.md first.
+
 # Textile Backup
 [![Curseforge](http://cf.way2muchnoise.eu/full_359893_downloads.svg) ![Available for](http://cf.way2muchnoise.eu/versions/359893.svg)](https://www.curseforge.com/minecraft/mc-mods/textile-backup)  
 [![Modrinth](https://modrinth-utils.vercel.app/api/badge/downloads?id=wwcspvkr&logo=true)](https://modrinth.com/mod/textile_backup)  
