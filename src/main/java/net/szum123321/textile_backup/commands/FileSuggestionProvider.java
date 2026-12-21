@@ -24,42 +24,38 @@ import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.suggestions.ServerOnlyCustomSuggestion;
 import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
 import net.szum123321.textile_backup.Globals;
 import net.szum123321.textile_backup.core.RestoreableFile;
-import net.szum123321.textile_backup.core.Utilities;
 import net.szum123321.textile_backup.core.restore.RestoreHelper;
 
 import java.util.concurrent.CompletableFuture;
 
-public final class FileSuggestionProvider {
-    /**
-     * Minecraft 26.4 serialises suggestion providers to the client. This one depends on server-side data (the list of
-     * backups), so it has to be registered as server-only.
-     */
+//Since 26.4 suggestion providers have to be either serializable or server-only. This one needs the list of backups.
+public final class FileSuggestionProvider implements ServerOnlyCustomSuggestion {
     private static final SuggestionProvider<CommandSourceStack> INSTANCE =
-            SuggestionProviders.serverOnly(FileSuggestionProvider::getSuggestions);
+            SuggestionProviders.serverOnly(new FileSuggestionProvider());
 
     private FileSuggestionProvider() {}
 
     public static SuggestionProvider<CommandSourceStack> Instance() { return INSTANCE; }
 
-    private static CompletableFuture<Suggestions> getSuggestions(MinecraftServer server, CommandContext<? extends SuggestionContext> ctx, SuggestionsBuilder builder) {
-        String remaining = builder.getRemaining();
-
-        // In 26.4 the context's source is a SuggestionContext rather than a CommandSourceStack.
-        Object source = ctx.getSource();
-
-        // The command tree is now visible to everybody, so don't leak backup names and comments to players
+    @Override
+    public CompletableFuture<Suggestions> generate(MinecraftServer server, CommandContext<? extends SuggestionContext> ctx, SuggestionsBuilder builder) {
+        // The command tree is visible to everybody, so don't leak backup names and comments to players
         // who are not allowed to use the commands.
-        if (source instanceof CommandSourceStack s && !CommandGuard.isAllowed(s))
+        if (!CommandGuard.canUse(ctx.getSource().entity(), ctx.getSource().permissions(), server))
             return builder.buildFuture();
+
+        String remaining = builder.getRemaining();
 
         var files = RestoreHelper.getAvailableBackups(server);
 
-        boolean sentByPlayer = !(source instanceof CommandSourceStack stack) || Utilities.wasSentByPlayer(stack);
+        boolean sentByPlayer = ctx.getSource().entity() instanceof ServerPlayer;
 
         for (RestoreableFile file: files) {
             String formattedCreationTime = file.getCreationTime().format(Globals.defaultDateTimeFormatter);

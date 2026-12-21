@@ -23,9 +23,13 @@ import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.permissions.Permission.HasCommandLevel;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.permissions.PermissionLevel;
+import net.minecraft.server.permissions.PermissionSet;
 import net.minecraft.world.entity.Entity;
 import net.szum123321.textile_backup.config.ConfigHelper;
+
+import javax.annotation.Nullable;
 
 /**
  * Since Minecraft 26.4 the command tree (including its permission checks) is serialised and sent to the clients,
@@ -41,18 +45,24 @@ public final class CommandGuard {
     private CommandGuard() {}
 
     public static boolean isAllowed(CommandSourceStack source) {
-        Entity entity = source.getEntity();
+        return canUse(source.getEntity(), source.permissions(), source.getServer());
+    }
 
+    /**
+     * Takes the pieces separately so it can also be used by suggestion providers, whose source is a
+     * {@link net.minecraft.commands.suggestions.SuggestionContext} and not a {@link CommandSourceStack}.
+     */
+    public static boolean canUse(@Nullable Entity entity, PermissionSet permissions, MinecraftServer server) {
         // Server console, command blocks etc. are not bound by the player lists.
         if (entity == null) return true;
 
         String name = entity.getScoreboardName();
 
         return ((config.get().playerWhitelist.contains(name) ||
-                source.permissions().hasPermission(
+                permissions.hasPermission(
                         new HasCommandLevel(PermissionLevel.byId(config.get().permissionLevel)))) &&
                 !config.get().playerBlacklist.contains(name)) ||
-                (source.getServer().isSingleplayer() && config.get().alwaysSingleplayerAllowed);
+                (server.isSingleplayer() && config.get().alwaysSingleplayerAllowed);
     }
 
     public static Command<CommandSourceStack> guard(Command<CommandSourceStack> command) {
