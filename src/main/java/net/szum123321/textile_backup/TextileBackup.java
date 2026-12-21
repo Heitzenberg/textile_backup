@@ -27,11 +27,9 @@ import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.server.permissions.Permission.HasCommandLevel;
-import net.minecraft.server.permissions.PermissionCheck;
-import net.minecraft.server.permissions.PermissionLevel;
 import net.szum123321.textile_backup.commands.create.CleanupCommand;
 import net.szum123321.textile_backup.commands.create.StartBackupCommand;
 import net.szum123321.textile_backup.commands.manage.BlacklistCommand;
@@ -97,7 +95,7 @@ public class TextileBackup implements ModInitializer {
         // is done on execution in CommandGuard.
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> dispatcher.register(
                 LiteralArgumentBuilder.<CommandSourceStack>literal("backup")
-                        .requires(Commands.hasPermission(new PermissionCheck.Require(new HasCommandLevel(PermissionLevel.byId(0)))))
+                        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_ALL))
                         .then(StartBackupCommand.register())
                         .then(CleanupCommand.register())
                         .then(WhitelistCommand.register())
