@@ -28,10 +28,11 @@ In 26.4 the command tree is serialized with codecs and sent to clients. Brigadie
    `SuggestionProviders.serverOnly(...)`. The class lives in `net.minecraft.commands.suggestions`
    (not `...synchronization`, which is where it was before). The lambda receives
    `(MinecraftServer, CommandContext<? extends SuggestionContext>, SuggestionsBuilder)`; the context's
-   source is a `SuggestionContext`, not a `CommandSourceStack`, so check with `instanceof`.
+   source is a `SuggestionContext`, not a `CommandSourceStack`. Read `entity()` and `permissions()` from it
+   directly (don't cast it). `FileSuggestionProvider` implements `ServerOnlyCustomSuggestion` for this.
 3. **Permissions.** `.requires(...)` can no longer hold an arbitrary lambda, so the whitelist /
    blacklist / permission-level / singleplayer logic moved from the command tree to
-   `commands/CommandGuard.java`, which runs at execution time. Every `.executes(...)` is wrapped in
+   `commands/CommandGuard.java` (`canUse(entity, permissions, server)`), which runs at execution time. Every `.executes(...)` is wrapped in
    `CommandGuard.guard(...)`. The root `/backup` has a level-0 `requires` (always true).
 
 Consequences of (3):
